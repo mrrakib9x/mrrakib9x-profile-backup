@@ -88,7 +88,7 @@ def base(width, height, body):
 def hero():
     body = ''.join([
         label(70, 88, 'GITHUB PROFILE'),
-        pill(955, 52, 175, '@mrrakib9x', BLUE),
+        pill(955, 38, 175, '@mrrakib9x', BLUE),
         text(70, 190, 'MR RAKIBUL', 80, WHITE, 900),
         text(70, 274, 'KHAN', 80, WHITE, 900),
         rect(72, 298, 365, 8, 4, 'url(#accent)', 'none'),
@@ -97,7 +97,7 @@ def hero():
         pill(70, 428, 205, 'BANGLADESH', RED),
         pill(292, 428, 118, 'RTC', ORANGE),
         pill(427, 428, 158, 'PYTHON', BLUE),
-        photo(775, 70, 355, 380, 38, 'heroPhoto'),
+        photo(775, 100, 355, 350, 38, 'heroPhoto'),
     ])
     return base(1200, 520, body)
 
