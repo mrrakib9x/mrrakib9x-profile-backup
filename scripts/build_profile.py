@@ -1,7 +1,10 @@
 import base64
+import io
 import os
-import urllib.request
 from xml.sax.saxutils import escape
+
+from PIL import Image, ImageOps
+from rembg import new_session, remove
 
 WHITE = '#f4f8ff'
 MUTED = '#9db4d0'
@@ -11,20 +14,45 @@ RED = '#ff2b3a'
 ORANGE = '#ff8a1e'
 PANEL = '#0a1830'
 STROKE = '#21466e'
+PORTRAITS = 'assets/portraits/'
+ID_PORTRAIT = PORTRAITS + 'file_00000000cd748211b2a9dd88eec2142c.png'
+AVATAR_PORTRAIT = PORTRAITS + 'file_0000000085d08211a83c7562b2127e68.png'
+CONNECT_PORTRAIT = PORTRAITS + 'file_00000000f8748211bce735b646beeed0.png'
+HERO_PORTRAIT = PORTRAITS + 'file_00000000a2108211b4929009df90b16d.png'
+SESSION = new_session('u2net_human_seg')
 
 
-def avatar_data():
-    request = urllib.request.Request(
-        'https://github.com/mrrakib9x.png?size=640',
-        headers={'User-Agent': 'mrrakib9x-profile-builder'},
-    )
-    with urllib.request.urlopen(request, timeout=30) as response:
-        data = response.read()
-    mime = 'image/png' if data.startswith(b'\x89PNG') else 'image/jpeg'
-    return 'data:' + mime + ';base64,' + base64.b64encode(data).decode('ascii')
+def data_uri(image, image_format):
+    buffer = io.BytesIO()
+    if image_format == 'JPEG':
+        image.save(buffer, format='JPEG', quality=86, optimize=True)
+        mime = 'image/jpeg'
+    else:
+        image.save(buffer, format='PNG', optimize=True)
+        mime = 'image/png'
+    return 'data:' + mime + ';base64,' + base64.b64encode(buffer.getvalue()).decode('ascii')
 
 
-PHOTO = avatar_data()
+def boxed(path, width=640, height=640):
+    image = Image.open(path).convert('RGB')
+    image = ImageOps.fit(image, (width, height), centering=(0.5, 0.35))
+    return data_uri(image, 'JPEG')
+
+
+def cutout(path):
+    image = Image.open(path).convert('RGBA')
+    image = remove(image, session=SESSION)
+    bounds = image.getchannel('A').getbbox()
+    if bounds:
+        image = image.crop(bounds)
+    image.thumbnail((760, 760), Image.LANCZOS)
+    return data_uri(image, 'PNG')
+
+
+HERO_PHOTO = cutout(HERO_PORTRAIT)
+CONNECT_PHOTO = cutout(CONNECT_PORTRAIT)
+ID_PHOTO = boxed(ID_PORTRAIT, 580, 520)
+ABOUT_PHOTO = boxed(AVATAR_PORTRAIT, 640, 760)
 
 
 def text(x, y, value, size=20, fill=WHITE, weight=700, anchor='start', spacing=0):
@@ -54,14 +82,21 @@ def pill(x, y, width, value, colour):
     )
 
 
-def photo(x, y, width, height, radius, clip_id):
+def photo(x, y, width, height, radius, clip_id, data):
     return (
         f'<defs><clipPath id="{clip_id}"><rect x="{x}" y="{y}" width="{width}" '
         f'height="{height}" rx="{radius}"/></clipPath></defs>'
-        f'<rect x="{x + 14}" y="{y + 16}" width="{width}" height="{height}" rx="{radius}" fill="{ORANGE}" opacity="0.22"/>'
-        f'<image href="{PHOTO}" x="{x}" y="{y}" width="{width}" height="{height}" '
+        f'<image href="{data}" x="{x}" y="{y}" width="{width}" height="{height}" '
         f'preserveAspectRatio="xMidYMid slice" clip-path="url(#{clip_id})"/>'
         + rect(x, y, width, height, radius, 'none', '#3d6ea8')
+    )
+
+
+def cutout_image(x, y, width, height, data):
+    return (
+        f'<ellipse cx="{x + width // 2}" cy="{y + height - 18}" rx="{width // 3}" ry="26" fill="{BLUE}" opacity="0.22"/>'
+        f'<image href="{data}" x="{x}" y="{y}" width="{width}" height="{height}" '
+        'preserveAspectRatio="xMidYMax meet"/>'
     )
 
 
@@ -87,8 +122,9 @@ def base(width, height, body):
 
 def hero():
     body = ''.join([
+        cutout_image(715, 55, 445, 465, HERO_PHOTO),
         label(70, 88, 'GITHUB PROFILE'),
-        pill(955, 38, 175, '@mrrakib9x', BLUE),
+        pill(455, 58, 175, '@mrrakib9x', BLUE),
         text(70, 190, 'MR RAKIBUL', 80, WHITE, 900),
         text(70, 274, 'KHAN', 80, WHITE, 900),
         rect(72, 298, 365, 8, 4, 'url(#accent)', 'none'),
@@ -97,7 +133,6 @@ def hero():
         pill(70, 428, 205, 'BANGLADESH', RED),
         pill(292, 428, 118, 'RTC', ORANGE),
         pill(427, 428, 158, 'PYTHON', BLUE),
-        photo(775, 100, 355, 350, 38, 'heroPhoto'),
     ])
     return base(1200, 520, body)
 
@@ -110,7 +145,7 @@ def about():
     ]
     parts = [
         label(60, 62, 'ABOUT ME'),
-        photo(60, 95, 340, 405, 30, 'aboutPhoto'),
+        photo(60, 95, 340, 405, 30, 'aboutPhoto', ABOUT_PHOTO),
         text(460, 150, "I'M WORKING", 56, WHITE, 900),
         text(460, 212, 'FROM....', 56, BLUE, 900),
         text(460, 258, 'MR RAKIBUL KHAN (@mrrakib9x), listed with RTC', 21, MUTED, 600),
@@ -154,46 +189,68 @@ def stack():
 
 
 def identity():
-    stats = [('02', 'PUBLIC REPOS'), ('00', 'FOLLOWERS'), ('01', 'FOLLOWING'), ('BD', 'BANGLADESH')]
-    links = [
-        ('WEBSITE', 'ai.rtcai.shop'),
-        ('TELEGRAM', '@mrrakib9x'),
-        ('GITHUB', '@mrrakib9x'),
+    stats = [
+        ('02', 'PUBLIC REPOS', 'GITHUB'),
+        ('00', 'FOLLOWERS', 'PROFILE'),
+        ('01', 'FOLLOWING', 'PROFILE'),
     ]
-    rows = [('HANDLE', '@mrrakib9x'), ('LOCATION', 'Bangladesh'), ('ORGANISATION', 'RTC')]
-    parts = [
-        label(60, 62, 'IDENTITY / DASHBOARD'),
-        rect(60, 95, 430, 465, 26, '#081426', '#3d6ea8'),
-        rect(60, 95, 430, 8, 4, 'url(#accent)', 'none'),
-        text(95, 140, 'MRK \u2022 ID', 18, LIGHT, 900, spacing=3),
-        photo(95, 162, 158, 158, 22, 'idPhoto'),
-        text(278, 196, 'MR', 31, WHITE, 900),
-        text(278, 234, 'RAKIBUL', 31, WHITE, 900),
-        text(278, 272, 'KHAN', 31, WHITE, 900),
-        text(278, 306, '@mrrakib9x', 19, LIGHT, 800),
+    repos = [
+        ('LinkToZip', 'Python', 430),
+        ('mrrakib9x', 'Profile README', 310),
     ]
-    for index, (title, value) in enumerate(rows):
-        y = 372 + index * 48
-        parts.append(text(95, y, title, 14, MUTED, 800, spacing=2))
-        parts.append(text(455, y, value, 19, WHITE, 800, anchor='end'))
-    barcode_x = 95
-    for bar_width in [4, 2, 7, 3, 2, 5, 8, 2, 4, 6, 3, 2, 7, 4]:
-        parts.append(rect(barcode_x, 512, bar_width, 30, 1, WHITE, 'none', 0.85))
+    card = [
+        rect(105, 165, 350, 500, 26, '#0b1e3a', '#3d6ea8'),
+        rect(105, 165, 350, 10, 5, RED, 'none'),
+        text(135, 218, 'RK / BUILDER PASS', 17, LIGHT, 900, spacing=2),
+        text(425, 218, '2026', 17, MUTED, 800, anchor='end'),
+        photo(135, 238, 290, 255, 18, 'idPhoto', ID_PHOTO),
+        rect(135, 458, 225, 38, 19, BLUE, 'none'),
+        text(247, 483, 'RTC \u2022 BANGLADESH', 15, WHITE, 900, anchor='middle', spacing=1),
+        text(135, 548, 'MR RAKIBUL KHAN', 29, WHITE, 900),
+        text(135, 578, '@mrrakib9x \u2022 Bangladesh', 17, MUTED, 700),
+        rect(362, 518, 58, 42, 8, '#d9a441', '#8a6420'),
+        rect(374, 518, 34, 42, 4, 'none', '#8a6420'),
+        rect(362, 534, 58, 10, 3, 'none', '#8a6420'),
+    ]
+    barcode_x = 135
+    for bar_width in [4, 2, 7, 3, 2, 5, 8, 2, 4, 6, 3, 2, 7, 4, 3, 6, 2, 5]:
+        card.append(rect(barcode_x, 598, bar_width, 34, 1, WHITE, 'none', 0.88))
         barcode_x += bar_width + 5
-    parts.append(text(455, 538, 'MRK-9X', 17, MUTED, 800, anchor='end', spacing=2))
-    parts.append(text(530, 140, 'PUBLIC DASHBOARD', 36, WHITE, 900))
-    for index, (value, title) in enumerate(stats):
-        x = 530 + index * 156
-        parts.append(rect(x, 168, 140, 118, 18))
-        parts.append(text(x + 70, 226, value, 42, WHITE, 900, anchor='middle'))
-        parts.append(text(x + 70, 260, title, 13, MUTED, 800, anchor='middle', spacing=1))
-    for index, (title, value) in enumerate(links):
-        y = 318 + index * 78
-        parts.append(rect(530, y, 610, 62, 16))
-        parts.append(text(558, y + 39, title, 16, LIGHT, 900, spacing=2))
-        parts.append(text(1112, y + 40, value, 22, WHITE, 800, anchor='end'))
-    parts.append(text(530, 585, 'Counts checked when this profile was built.', 16, MUTED, 600))
-    return base(1200, 620, ''.join(parts))
+    card.append(text(135, 655, 'PROFILE ID \u2022 MRK-9X', 14, MUTED, 800, spacing=2))
+    card.append(text(425, 655, '2026', 14, MUTED, 800, anchor='end'))
+    parts = [
+        text(55, 150, 'THE HUMAN', 54, '#122a47', 900),
+        text(55, 212, 'BEHIND THE', 54, '#122a47', 900),
+        text(55, 274, 'CODE.', 54, '#122a47', 900),
+        rect(292, 0, 36, 150, 4, '#1555c0', '#2f7bff'),
+        '<text x="310" y="78" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="800" fill="#ffffff" text-anchor="middle" letter-spacing="2" transform="rotate(90 310 78)">@mrrakib9x \u2022 2026</text>',
+        rect(278, 140, 64, 36, 9, '#9fb6cc', '#5f7892'),
+        '<circle cx="310" cy="158" r="9" fill="#071426"/>',
+        '<g transform="rotate(-2 280 430)">' + ''.join(card) + '</g>',
+        text(520, 105, '04 / BUILDER CREDENTIALS', 17, LIGHT, 900, spacing=3),
+        text(520, 168, 'REAL WORK.', 50, WHITE, 900),
+        text(520, 224, 'REAL IMPACT.', 50, BLUE, 900),
+        text(520, 262, 'PUBLIC SNAPSHOT', 15, MUTED, 800, spacing=2),
+        text(1140, 262, '10 DEC 2026', 15, MUTED, 800, anchor='end', spacing=2),
+    ]
+    for index, (value, title, detail) in enumerate(stats):
+        x = 520 + index * 210
+        parts.append(rect(x, 282, 200, 112, 18))
+        parts.append(text(x + 24, 338, value, 42, WHITE, 900))
+        parts.append(text(x + 24, 366, title, 15, LIGHT, 900, spacing=1))
+        parts.append(text(x + 24, 386, detail, 13, MUTED, 700, spacing=2))
+    parts.append(text(520, 442, 'FEATURED REPOS', 17, WHITE, 900, spacing=2))
+    parts.append(text(1140, 442, 'PUBLIC REPOSITORIES', 14, MUTED, 800, anchor='end', spacing=2))
+    for index, (name, detail, bar_width) in enumerate(repos):
+        y = 462 + index * 66
+        parts.append(rect(520, y, 620, 54, 14))
+        parts.append(rect(520, y, bar_width, 54, 14, BLUE, 'none', 0.28))
+        parts.append(text(545, y + 35, name, 21, WHITE, 900))
+        parts.append(text(1115, y + 35, detail, 17, MUTED, 700, anchor='end'))
+    parts.append(rect(520, 598, 620, 72, 16, '#081426', BLUE))
+    parts.append(text(545, 628, 'NOW', 15, LIGHT, 900, spacing=3))
+    parts.append(text(545, 654, "I'm Working from.... \u2022 RTC \u2022 Bangladesh", 19, WHITE, 700))
+    return base(1200, 700, ''.join(parts))
 
 
 def connect():
@@ -206,7 +263,7 @@ def connect():
         label(60, 62, 'CONNECT'),
         text(60, 150, "LET'S", 66, WHITE, 900),
         text(60, 220, 'CONNECT', 66, BLUE, 900),
-        photo(60, 252, 355, 360, 30, 'connectPhoto'),
+        cutout_image(30, 232, 400, 408, CONNECT_PHOTO),
     ]
     for index, (symbol, title, value) in enumerate(cards):
         y = 92 + index * 164
@@ -222,6 +279,9 @@ def connect():
 
 def main():
     os.makedirs('assets', exist_ok=True)
+    avatar = Image.open(AVATAR_PORTRAIT).convert('RGB')
+    avatar = ImageOps.fit(avatar, (800, 800), centering=(0.5, 0.35))
+    avatar.save('assets/avatar.jpg', format='JPEG', quality=86, optimize=True)
     files = {
         'assets/hero.svg': hero(),
         'assets/about.svg': about(),
