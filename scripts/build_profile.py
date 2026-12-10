@@ -90,7 +90,7 @@ def hero():
         label(70, 88, 'GITHUB PROFILE'),
         pill(955, 52, 175, '@mrrakib9x', BLUE),
         text(70, 190, 'MR RAKIBUL', 80, WHITE, 900),
-        text(70, 274, 'HASAN', 80, WHITE, 900),
+        text(70, 274, 'KHAN', 80, WHITE, 900),
         rect(72, 298, 365, 8, 4, 'url(#accent)', 'none'),
         text(70, 352, 'RTC  \u2022  BANGLADESH', 27, LIGHT, 800, spacing=3),
         text(70, 394, "I'm Working from....", 24, MUTED, 600),
@@ -113,7 +113,7 @@ def about():
         photo(60, 95, 340, 405, 30, 'aboutPhoto'),
         text(460, 150, "I'M WORKING", 56, WHITE, 900),
         text(460, 212, 'FROM....', 56, BLUE, 900),
-        text(460, 258, 'MR RAKIBUL HASAN (@mrrakib9x), listed with RTC', 21, MUTED, 600),
+        text(460, 258, 'MR RAKIBUL KHAN (@mrrakib9x), listed with RTC', 21, MUTED, 600),
         text(460, 290, 'and based in Bangladesh.', 21, MUTED, 600),
     ]
     for index, (number, title, detail) in enumerate(rows):
@@ -140,7 +140,7 @@ def stack():
         '<ellipse cx="600" cy="252" rx="250" ry="72" fill="none" stroke="#2b5d94" stroke-width="2" stroke-dasharray="7 9"/>',
         '<polygon points="600,150 692,202 692,306 600,358 508,306 508,202" fill="#0b1e3a" stroke="#3d6ea8" stroke-width="2"/>',
         '<polygon points="600,178 664,214 664,292 600,328 536,292 536,214" fill="#071426" stroke="#21466e"/>',
-        text(600, 276, 'RH', 58, WHITE, 900, anchor='middle'),
+        text(600, 276, 'RK', 58, WHITE, 900, anchor='middle'),
     ]
     for index, (number, title, value, detail, symbol) in enumerate(cards):
         x = 60 + index * 370
@@ -165,11 +165,11 @@ def identity():
         label(60, 62, 'IDENTITY / DASHBOARD'),
         rect(60, 95, 430, 465, 26, '#081426', '#3d6ea8'),
         rect(60, 95, 430, 8, 4, 'url(#accent)', 'none'),
-        text(95, 140, 'MRH \u2022 ID', 18, LIGHT, 900, spacing=3),
+        text(95, 140, 'MRK \u2022 ID', 18, LIGHT, 900, spacing=3),
         photo(95, 162, 158, 158, 22, 'idPhoto'),
         text(278, 196, 'MR', 31, WHITE, 900),
         text(278, 234, 'RAKIBUL', 31, WHITE, 900),
-        text(278, 272, 'HASAN', 31, WHITE, 900),
+        text(278, 272, 'KHAN', 31, WHITE, 900),
         text(278, 306, '@mrrakib9x', 19, LIGHT, 800),
     ]
     for index, (title, value) in enumerate(rows):
@@ -180,7 +180,7 @@ def identity():
     for bar_width in [4, 2, 7, 3, 2, 5, 8, 2, 4, 6, 3, 2, 7, 4]:
         parts.append(rect(barcode_x, 512, bar_width, 30, 1, WHITE, 'none', 0.85))
         barcode_x += bar_width + 5
-    parts.append(text(455, 538, 'MRH-9X', 17, MUTED, 800, anchor='end', spacing=2))
+    parts.append(text(455, 538, 'MRK-9X', 17, MUTED, 800, anchor='end', spacing=2))
     parts.append(text(530, 140, 'PUBLIC DASHBOARD', 36, WHITE, 900))
     for index, (value, title) in enumerate(stats):
         x = 530 + index * 156
@@ -217,7 +217,7 @@ def connect():
         parts.append(text(592, y + 43, title, 25, WHITE, 900))
         parts.append(text(592, y + 76, value, 21, MUTED, 700))
         parts.append(text(1102, y + 62, '\u2197', 30, LIGHT, 800, anchor='middle'))
-    parts.append(text(470, 608, 'MR RAKIBUL HASAN  \u2022  RTC  \u2022  BANGLADESH', 17, MUTED, 800, spacing=2))
+    parts.append(text(470, 608, 'MR RAKIBUL KHAN  \u2022  RTC  \u2022  BANGLADESH', 17, MUTED, 800, spacing=2))
     return base(1200, 640, ''.join(parts))
 
 
