@@ -51,8 +51,8 @@ def cutout(path):
 
 HERO_PHOTO = cutout(HERO_PORTRAIT)
 CONNECT_PHOTO = cutout(CONNECT_PORTRAIT)
-ID_PHOTO = boxed(ID_PORTRAIT, 580, 520)
-ABOUT_PHOTO = boxed(AVATAR_PORTRAIT, 640, 760)
+ID_PHOTO = cutout(ID_PORTRAIT)
+ABOUT_PHOTO = cutout(AVATAR_PORTRAIT)
 
 
 def text(x, y, value, size=20, fill=WHITE, weight=700, anchor='start', spacing=0):
@@ -145,7 +145,7 @@ def about():
     ]
     parts = [
         label(60, 62, 'ABOUT ME'),
-        photo(60, 95, 340, 405, 30, 'aboutPhoto', ABOUT_PHOTO),
+        rect(60, 95, 340, 405, 30, '#081426', STROKE), cutout_image(60, 95, 340, 405, ABOUT_PHOTO),
         text(460, 150, "I'M WORKING", 56, WHITE, 900),
         text(460, 212, 'FROM....', 56, BLUE, 900),
         text(460, 258, 'MR RAKIBUL KHAN (@mrrakib9x), listed with RTC', 21, MUTED, 600),
@@ -192,7 +192,7 @@ def identity():
     stats = [
         ('02', 'PUBLIC REPOS', 'GITHUB'),
         ('00', 'FOLLOWERS', 'PROFILE'),
-        ('01', 'FOLLOWING', 'PROFILE'),
+        ('03', 'FOLLOWING', 'PROFILE'),
     ]
     repos = [
         ('LinkToZip', 'Python', 430),
@@ -203,14 +203,14 @@ def identity():
         rect(105, 165, 350, 10, 5, RED, 'none'),
         text(135, 218, 'RK / BUILDER PASS', 17, LIGHT, 900, spacing=2),
         text(425, 218, '2026', 17, MUTED, 800, anchor='end'),
-        photo(135, 238, 290, 255, 18, 'idPhoto', ID_PHOTO),
+        rect(135, 238, 290, 255, 18, '#081426', STROKE), cutout_image(135, 232, 290, 262, ID_PHOTO),
         rect(135, 458, 225, 38, 19, BLUE, 'none'),
         text(247, 483, 'RTC \u2022 BANGLADESH', 15, WHITE, 900, anchor='middle', spacing=1),
         text(135, 548, 'MR RAKIBUL KHAN', 29, WHITE, 900),
         text(135, 578, '@mrrakib9x \u2022 Bangladesh', 17, MUTED, 700),
-        rect(362, 518, 58, 42, 8, '#d9a441', '#8a6420'),
-        rect(374, 518, 34, 42, 4, 'none', '#8a6420'),
-        rect(362, 534, 58, 10, 3, 'none', '#8a6420'),
+        rect(362, 552, 58, 38, 8, '#d9a441', '#8a6420'),
+        rect(374, 552, 34, 38, 4, 'none', '#8a6420'),
+        rect(362, 566, 58, 10, 3, 'none', '#8a6420'),
     ]
     barcode_x = 135
     for bar_width in [4, 2, 7, 3, 2, 5, 8, 2, 4, 6, 3, 2, 7, 4, 3, 6, 2, 5]:
@@ -223,7 +223,7 @@ def identity():
         text(55, 212, 'BEHIND THE', 54, '#122a47', 900),
         text(55, 274, 'CODE.', 54, '#122a47', 900),
         rect(292, 0, 36, 150, 4, '#1555c0', '#2f7bff'),
-        '<text x="310" y="78" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="800" fill="#ffffff" text-anchor="middle" letter-spacing="2" transform="rotate(90 310 78)">@mrrakib9x \u2022 2026</text>',
+        '<text x="310" y="78" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="800" fill="#ffffff" text-anchor="middle" letter-spacing="2" transform="rotate(90 310 78)">@mrrakib9x</text>',
         rect(278, 140, 64, 36, 9, '#9fb6cc', '#5f7892'),
         '<circle cx="310" cy="158" r="9" fill="#071426"/>',
         '<g transform="rotate(-2 280 430)">' + ''.join(card) + '</g>',
