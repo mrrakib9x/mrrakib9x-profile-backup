@@ -157,8 +157,8 @@ def identity():
     stats = [('02', 'PUBLIC REPOS'), ('00', 'FOLLOWERS'), ('01', 'FOLLOWING'), ('BD', 'BANGLADESH')]
     links = [
         ('WEBSITE', 'ai.rtcai.shop'),
-        ('TELEGRAM', '@rtcadmin9x'),
-        ('TELEGRAM', '@rtcaiadmin'),
+        ('TELEGRAM', '@mrrakib9x'),
+        ('GITHUB', '@mrrakib9x'),
     ]
     rows = [('HANDLE', '@mrrakib9x'), ('LOCATION', 'Bangladesh'), ('ORGANISATION', 'RTC')]
     parts = [
@@ -199,8 +199,7 @@ def identity():
 def connect():
     cards = [
         ('WEB', 'Website', 'ai.rtcai.shop'),
-        ('TG', 'Telegram', '@rtcadmin9x'),
-        ('TG', 'Telegram', '@rtcaiadmin'),
+        ('TG', 'Telegram', '@mrrakib9x'),
         ('GH', 'GitHub', '@mrrakib9x'),
     ]
     parts = [
@@ -210,13 +209,13 @@ def connect():
         photo(60, 252, 355, 360, 30, 'connectPhoto'),
     ]
     for index, (symbol, title, value) in enumerate(cards):
-        y = 92 + index * 122
-        parts.append(rect(470, y, 670, 102, 20))
-        parts.append(f'<circle cx="532" cy="{y + 51}" r="32" fill="#071426" stroke="{BLUE}" stroke-width="2"/>')
-        parts.append(text(532, y + 59, symbol, 19, LIGHT, 900, anchor='middle'))
-        parts.append(text(592, y + 43, title, 25, WHITE, 900))
-        parts.append(text(592, y + 76, value, 21, MUTED, 700))
-        parts.append(text(1102, y + 62, '\u2197', 30, LIGHT, 800, anchor='middle'))
+        y = 92 + index * 164
+        parts.append(rect(470, y, 670, 140, 20))
+        parts.append(f'<circle cx="532" cy="{y + 70}" r="32" fill="#071426" stroke="{BLUE}" stroke-width="2"/>')
+        parts.append(text(532, y + 78, symbol, 19, LIGHT, 900, anchor='middle'))
+        parts.append(text(592, y + 62, title, 25, WHITE, 900))
+        parts.append(text(592, y + 98, value, 21, MUTED, 700))
+        parts.append(text(1102, y + 82, '\u2197', 30, LIGHT, 800, anchor='middle'))
     parts.append(text(470, 608, 'MR RAKIBUL KHAN  \u2022  RTC  \u2022  BANGLADESH', 17, MUTED, 800, spacing=2))
     return base(1200, 640, ''.join(parts))
 
